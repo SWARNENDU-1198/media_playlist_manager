@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "flask-backend", "runtimeExecutable": "python", "runtimeArgs": ["backend/app.py"], "port": 5000, "autoPort": false },
+    { "name": "streamlit-frontend", "runtimeExecutable": "python", "runtimeArgs": ["-m", "streamlit", "run", "frontend/app.py", "--server.port", "8501", "--server.headless", "true"], "port": 8501, "autoPort": false }
+  ]
+}

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Your music and saved state (personal, large, and the music may be copyrighted)
+backend/music/*
+!backend/music/.gitkeep
+backend/playlist.json
+backend/playlist.json.tmp
+
+# Compiled C++ build
+cpp_version/*.exe
+cpp_version/*.o
+
+# Editor / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.claude/settings.local.json
