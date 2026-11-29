@@ -23,7 +23,15 @@ import sys
 def _normalize_url(value):
     """Accept a bare host (e.g. Render's `app.onrender.com`) and give it a
     scheme, so env vars can be a plain hostname. Local defaults keep http."""
-    value = (value or "").strip().rstrip("/")
+    value = (value or "").strip()
+    # Tolerate a pasted "KEY = value" / "KEY=value" (a common mistake when the
+    # whole line is dropped into a host's env-var Value box): if the text
+    # before the first '=' is a bare identifier, keep only the value part.
+    if "=" in value:
+        head, _, tail = value.partition("=")
+        if "://" not in head and head.strip().replace("_", "").isalnum():
+            value = tail.strip()
+    value = value.rstrip("/")
     if value and "://" not in value:
         value = "https://" + value
     return value
