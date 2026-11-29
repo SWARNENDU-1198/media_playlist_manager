@@ -129,12 +129,19 @@ def call(method, path, **kwargs):
 
 
 def get_state():
-    try:
-        return requests.get(API + "/api/state", timeout=10).json()
-    except requests.RequestException:
-        st.error("Can't reach the Flask backend at **%s**.\n\n"
-                 "Start it first in another terminal:  `python backend/app.py`" % API)
-        st.stop()
+    # A hosted backend on a free tier sleeps when idle and takes ~30-50s to
+    # wake, so use a generous timeout and retry once before giving up.
+    last_err = None
+    for _ in range(2):
+        try:
+            return requests.get(API + "/api/state", timeout=60).json()
+        except requests.RequestException as e:
+            last_err = e
+    st.error("Can't reach the backend at **%s** (%s).\n\n"
+             "If it's hosted on a free tier it may be waking up — wait a few "
+             "seconds and reload. Running locally? Start it with "
+             "`python backend/app.py`." % (API, last_err))
+    st.stop()
 
 
 # ---------------------------------------------------------------- callbacks
