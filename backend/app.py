@@ -30,7 +30,9 @@ parser.add_argument("--data", default=os.path.dirname(os.path.abspath(__file__))
                     help="folder that holds music/ and playlist.json (default: backend/)")
 ARGS, _ = parser.parse_known_args()
 
-BASE_DIR = os.path.abspath(ARGS.data)
+# PLAYLIST_DATA (env var) wins over --data, so a hosted deploy can point the
+# data folder at a mounted disk without touching the start command.
+BASE_DIR = os.path.abspath(os.environ.get("PLAYLIST_DATA") or ARGS.data)
 MUSIC_DIR = os.path.join(BASE_DIR, "music")
 DATA_FILE = os.path.join(BASE_DIR, "playlist.json")
 AUDIO_EXTENSIONS = {".mp3", ".wav", ".ogg", ".m4a", ".flac", ".aac"}

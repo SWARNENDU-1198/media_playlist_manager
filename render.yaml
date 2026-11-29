@@ -1,0 +1,52 @@
+# Render blueprint for SoundStack (Music Playlist Manager).
+# Two web services: a Flask backend (REST API + audio/cover streaming) and a
+# Streamlit frontend. The browser loads audio and cover art straight from the
+# backend, so the backend is its own public service and the frontend points at
+# it via the PLAYLIST_API / PLAYLIST_MEDIA_URL env vars (wired automatically
+# below from the backend's host).
+#
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo -> Apply.
+#
+# NOTE: the free plan has an EPHEMERAL filesystem and spins down after ~15 min
+# idle. Uploaded songs and playlist.json live under backend/ and are WIPED on
+# every redeploy or restart. For persistent storage, give the backend a paid
+# plan plus a disk mounted at /var/data and set --data /var/data in its
+# startCommand (see the commented block below).
+
+services:
+  # ---- Flask backend: API + media streaming --------------------------------
+  - type: web
+    name: soundstack-backend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --chdir backend --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
+    healthCheckPath: /api/state
+    # For persistent uploads, switch plan to 'starter' (paid) and uncomment the
+    # env var + disk below. PLAYLIST_DATA points the backend at the mounted disk.
+    # envVars:
+    #   - key: PLAYLIST_DATA
+    #     value: /var/data
+    # disk:
+    #   name: music-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+
+  # ---- Streamlit frontend: the UI ------------------------------------------
+  - type: web
+    name: soundstack-frontend
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run frontend/app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PLAYLIST_API
+        fromService:
+          type: web
+          name: soundstack-backend
+          property: host
+      - key: PLAYLIST_MEDIA_URL
+        fromService:
+          type: web
+          name: soundstack-backend
+          property: host

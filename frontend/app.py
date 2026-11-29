@@ -20,12 +20,21 @@ import sys
 
 # Backend URL: `streamlit run frontend/app.py -- --api http://host:port`,
 # or the PLAYLIST_API environment variable, or the default below.
-API = os.environ.get("PLAYLIST_API", "http://127.0.0.1:5000")
+def _normalize_url(value):
+    """Accept a bare host (e.g. Render's `app.onrender.com`) and give it a
+    scheme, so env vars can be a plain hostname. Local defaults keep http."""
+    value = (value or "").strip().rstrip("/")
+    if value and "://" not in value:
+        value = "https://" + value
+    return value
+
+
+API = _normalize_url(os.environ.get("PLAYLIST_API", "http://127.0.0.1:5000"))
 if "--api" in sys.argv[:-1]:
     API = sys.argv[sys.argv.index("--api") + 1].rstrip("/")
 # The browser loads audio/cover images straight from Flask, so it needs a URL
 # that works from the browser (the same one when everything runs locally).
-MEDIA = os.environ.get("PLAYLIST_MEDIA_URL", API)
+MEDIA = _normalize_url(os.environ.get("PLAYLIST_MEDIA_URL", "")) or API
 LIBRARY_ID = 0
 
 st.set_page_config(page_title="SoundStack", page_icon="🎧", layout="wide",
